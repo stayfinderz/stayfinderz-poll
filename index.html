@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StayFinderz — Destination Poll</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --orange:#F26522;--orange-light:#FF8A47;--orange-dark:#D4561A;
+  --navy:#1A2B4A;--navy-light:#2D4470;
+  --text:#1a1a2e;--muted:#6b7280;--bg:#ffffff;--bg2:#fafafa;--border:#e8e8e8;
+  --r:12px;--shadow:0 4px 24px rgba(0,0,0,0.09);
+}
+body{font-family:'DM Sans',sans-serif;color:var(--text);background:var(--bg);overflow-x:hidden}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:0 5%;height:68px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.logo{display:flex;align-items:center;gap:2px;font-size:1.35rem;font-weight:800;color:var(--text);text-decoration:none}
+.logo-f{background:var(--orange);color:#fff;width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;margin:0 1px}
+.nav-links{display:flex;align-items:center;gap:2rem}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--orange)}
+.nav-vote{border:1.5px solid var(--orange);color:var(--orange);padding:8px 20px;border-radius:24px;font-size:0.875rem;font-weight:600;cursor:pointer;background:none;transition:all .2s}
+.nav-vote:hover{background:var(--orange);color:#fff}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:480px;overflow:hidden;position:relative}
+.hero-left{padding:4rem 5% 3rem;display:flex;flex-direction:column;justify-content:center;background:#fff;z-index:2}
+.hero-tag{font-family:'Playfair Display',serif;font-style:italic;color:var(--orange);font-size:1.1rem;margin-bottom:0.75rem;display:flex;align-items:center;gap:8px}
+.hero-tag svg{width:18px;height:18px;stroke:var(--orange);fill:none}
+.hero-h1{font-family:'Playfair Display',serif;font-size:2.75rem;font-weight:800;line-height:1.15;color:var(--text);margin-bottom:1.25rem}
+.hero-divider{width:48px;height:3px;background:var(--orange);border-radius:2px;margin-bottom:1.25rem}
+.hero-p{color:#4b5563;font-size:0.95rem;line-height:1.7;max-width:420px;margin-bottom:2rem}
+.hero-features{display:flex;gap:1.75rem;flex-wrap:wrap}
+.hero-feat{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.hero-feat-icon{width:44px;height:44px;background:#fff5f0;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+.hero-feat span{font-size:0.75rem;color:var(--muted);font-weight:500;white-space:nowrap}
+.hero-right{position:relative;overflow:hidden}
+.hero-right img{width:100%;height:100%;object-fit:cover}
+.hero-badge{position:absolute;bottom:2rem;right:2rem;background:var(--navy);color:#fff;padding:1rem 1.25rem;border-radius:14px;max-width:220px}
+.hero-badge p{font-size:0.85rem;font-weight:600;line-height:1.4}
+.hero-badge small{font-size:0.78rem;opacity:0.75;font-style:italic}
+.hero-badge-icon{font-size:1.5rem;margin-bottom:0.4rem}
+
+/* SECTION */
+.section{padding:4rem 5%}
+.section-head{text-align:center;margin-bottom:2.5rem}
+.section-head h2{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--text)}
+.section-head h2 span{color:var(--orange)}
+.section-head p{color:var(--muted);margin-top:0.5rem;font-size:0.9rem}
+
+/* DESTINATIONS GRID */
+.dest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem}
+.dest-card{border:2px solid var(--border);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .25s;background:#fff;position:relative}
+.dest-card:hover{border-color:#ccc;box-shadow:var(--shadow);transform:translateY(-3px)}
+.dest-card.selected{border-color:var(--orange);box-shadow:0 0 0 3px rgba(242,101,34,0.15)}
+.dest-img{height:140px;overflow:hidden;position:relative}
+.dest-img img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.dest-card:hover .dest-img img,.dest-card.selected .dest-img img{transform:scale(1.06)}
+.dest-img-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.65) 0%,transparent 60%)}
+.dest-name{position:absolute;bottom:8px;left:12px;color:#fff;font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700}
+.dest-dur{position:absolute;bottom:8px;right:10px;color:#fff;font-size:0.72rem;opacity:0.9;background:rgba(0,0,0,0.4);padding:2px 7px;border-radius:10px}
+.dest-body{padding:1rem 1rem 0.75rem}
+.dest-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:0.6rem;font-size:0.82rem}
+.dest-row-icon{color:var(--orange);font-size:0.9rem;flex-shrink:0;margin-top:1px}
+.dest-row-label{color:var(--muted);font-weight:500;min-width:60px}
+.dest-row-val{color:var(--text);font-weight:500}
+.dest-section-label{font-size:0.72rem;font-weight:700;color:var(--orange);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.4rem;margin-top:0.75rem}
+.dest-itin{list-style:none;padding:0}
+.dest-itin li{font-size:0.78rem;color:#4b5563;padding:2px 0;display:flex;gap:6px;align-items:flex-start}
+.dest-itin li::before{content:'•';color:var(--orange);flex-shrink:0}
+.dest-footer{padding:0.75rem 1rem 1rem}
+.dest-btn{width:100%;padding:9px;border:1.5px solid var(--border);border-radius:8px;background:#fff;font-size:0.82rem;font-weight:600;color:var(--text);cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.dest-card.selected .dest-btn{background:var(--orange);border-color:var(--orange);color:#fff}
+.dest-btn:hover{border-color:var(--orange);color:var(--orange)}
+.dest-card.selected .dest-btn:hover{background:var(--orange-dark)}
+.select-note{text-align:center;margin:1.25rem 0 0;font-size:0.875rem;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.select-note::before{content:'';width:10px;height:10px;background:var(--orange);border-radius:50%;display:inline-block}
+
+/* FORM SECTION */
+.form-section{background:var(--bg2);padding:3.5rem 5%}
+.form-section h2{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;margin-bottom:2rem;text-align:center}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.25rem;max-width:900px;margin:0 auto}
+.form-full{grid-column:1/-1}
+.field label{display:block;font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:5px}
+.field label .req{color:var(--orange)}
+.field input,.field select,.field textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--text);background:#fff;transition:border-color .2s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--orange)}
+.field input::placeholder{color:#bbb}
+.checkbox-row{display:flex;align-items:center;gap:10px;padding:12px 0}
+.checkbox-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--orange);cursor:pointer}
+.checkbox-row label{font-size:0.875rem;font-weight:500;cursor:pointer;margin:0}
+.submit-btn{display:block;width:100%;max-width:340px;margin:2rem auto 0;padding:15px 24px;background:var(--orange);color:#fff;border:none;border-radius:30px;font-size:1rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;letter-spacing:0.01em}
+.submit-btn:hover{background:var(--orange-dark);transform:translateY(-1px);box-shadow:0 6px 20px rgba(242,101,34,0.35)}
+.submit-btn:active{transform:translateY(0)}
+.form-note{text-align:center;font-size:0.78rem;color:var(--muted);margin-top:1rem;display:flex;align-items:center;justify-content:center;gap:5px}
+
+/* FOOTER */
+.footer-cta{background:var(--navy);padding:3rem 5%;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.footer-cta-left .logo{color:#fff}
+.footer-cta-left p{color:#94a3b8;font-size:0.875rem;margin-top:0.5rem;max-width:320px}
+.footer-badges{display:flex;gap:2.5rem;flex-wrap:wrap}
+.f-badge{text-align:center}
+.f-badge-icon{font-size:1.5rem;margin-bottom:4px}
+.f-badge span{font-size:0.75rem;color:#94a3b8;display:block}
+.footer{text-align:center;padding:1.25rem;font-size:0.82rem;color:var(--muted);border-top:1px solid var(--border)}
+
+/* SUCCESS */
+.success-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center}
+.success-overlay.show{display:flex}
+.success-box{background:#fff;border-radius:20px;padding:3rem 2.5rem;text-align:center;max-width:420px;animation:popIn .35s ease}
+@keyframes popIn{from{transform:scale(0.85);opacity:0}to{transform:scale(1);opacity:1}}
+.success-icon{font-size:3.5rem;margin-bottom:1rem}
+.success-box h2{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:0.5rem}
+.success-box p{color:var(--muted);font-size:0.9rem;line-height:1.6}
+.success-close{margin-top:1.5rem;padding:11px 28px;background:var(--orange);color:#fff;border:none;border-radius:24px;font-size:0.9rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* DUPLICATE WARNING */
+.dup-msg{display:none;background:#fff3cd;border:1px solid #f4d57a;color:#856404;padding:10px 16px;border-radius:8px;font-size:0.85rem;margin:0.75rem auto;max-width:900px;text-align:center}
+.dup-msg.show{display:block}
+
+/* POLL CLOSED */
+.poll-closed{text-align:center;padding:4rem 2rem}
+.poll-closed h2{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--navy);margin-bottom:0.75rem}
+.poll-closed p{color:var(--muted)}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}.hero-right{display:none}
+  .dest-grid{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr 1fr}
+  .hero-h1{font-size:2rem}
+}
+@media(max-width:600px){
+  .dest-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="logo" href="#">Stay<span class="logo-f">F</span>inderz</a>
+  <div class="nav-links">
+    <a href="#">About Us</a>
+    <a href="#">Women Travel</a>
+    <a href="#">Why StayFinderz</a>
+  </div>
+  <button class="nav-vote" onclick="document.getElementById('form-section').scrollIntoView({behavior:'smooth'})">🤍 Vote Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero-section">
+  <div class="hero-left">
+    <div class="hero-tag">
+      <svg viewBox="0 0 24 24" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span id="hero-tag-text">Travel Together, Grow Together.</span>
+    </div>
+    <h1 class="hero-h1" id="hero-title">Women Travel Group Destination Poll</h1>
+    <div class="hero-divider"></div>
+    <p class="hero-p" id="hero-desc">We're creating amazing women-only trips and your choice decides where we go next! Explore the options below and vote for the destination you're most excited about.</p>
+    <div class="hero-features">
+      <div class="hero-feat"><div class="hero-feat-icon">👭</div><span>Women Only</span></div>
+      <div class="hero-feat"><div class="hero-feat-icon">🛡️</div><span>Safe &amp; Secure</span></div>
+      <div class="hero-feat"><div class="hero-feat-icon">🤍</div><span>Fun &amp; Connect</span></div>
+      <div class="hero-feat"><div class="hero-feat-icon">⭐</div><span>Curated Experiences</span></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=900&q=80" alt="Women travelers">
+    <div class="hero-badge">
+      <div class="hero-badge-icon">👭</div>
+      <p>Built by women, for women.</p>
+      <small>Your voice matters 🤍</small>
+    </div>
+  </div>
+</section>
+
+<!-- DESTINATIONS -->
+<section class="section" id="destinations-section">
+  <div class="section-head">
+    <h2>🤍 Where Shall We Plan Next? <span>🤍</span></h2>
+    <p>Check the details of each destination and vote for the one you're most excited about!</p>
+  </div>
+  <div class="dest-grid" id="dest-grid"></div>
+  <p class="select-note" id="select-note">You can select only one destination.</p>
+  <div class="dup-msg" id="dup-msg">⚠️ It looks like you've already submitted a response. Thank you!</div>
+</section>
+
+<!-- FORM -->
+<section class="form-section" id="form-section">
+  <h2>Tell Us About Yourself</h2>
+  <div class="form-grid" id="form-fields">
+    <div class="field">
+      <label>Full Name <span class="req">*</span></label>
+      <input type="text" id="f-name" placeholder="Enter your full name">
+    </div>
+    <div class="field">
+      <label>Mobile Number <span class="req">*</span></label>
+      <input type="tel" id="f-mobile" placeholder="Enter your mobile number">
+    </div>
+    <div class="field">
+      <label>City <span class="req">*</span></label>
+      <input type="text" id="f-city" placeholder="Enter your city">
+    </div>
+    <!-- Extra fields rendered here by JS -->
+  </div>
+  <button class="submit-btn" onclick="submitForm()">Submit My Interest 🚀</button>
+  <p class="form-note">🔒 Your information is safe with us and will only be used for trip planning &amp; updates.</p>
+</section>
+
+<!-- FOOTER CTA -->
+<div class="footer-cta">
+  <div class="footer-cta-left">
+    <div class="logo" style="color:#fff">Stay<span class="logo-f">F</span>inderz</div>
+    <p>Your vote helps us create the perfect women-only trips for you!</p>
+  </div>
+  <div class="footer-badges">
+    <div class="f-badge"><div class="f-badge-icon">🏨</div><span>Handpicked Stays</span></div>
+    <div class="f-badge"><div class="f-badge-icon">🧭</div><span>Experienced Trip Captains</span></div>
+    <div class="f-badge"><div class="f-badge-icon">🕐</div><span>24x7 Assistance</span></div>
+    <div class="f-badge"><div class="f-badge-icon">🤍</div><span>Memories to Cherish</span></div>
+  </div>
+</div>
+<footer class="footer">© StayFinderz 2024. All Rights Reserved.</footer>
+
+<!-- SUCCESS MODAL -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-box">
+    <div class="success-icon">🎉</div>
+    <h2>Vote Submitted!</h2>
+    <p id="success-msg">Thank you! Your destination preference has been recorded. We'll reach out to you once the trip is finalized.</p>
+    <button class="success-close" onclick="document.getElementById('success-overlay').classList.remove('show')">Awesome! 🤍</button>
+  </div>
+</div>
+
+<!-- POLL CLOSED OVERLAY -->
+<div id="poll-closed-banner" style="display:none;background:#fff3cd;padding:12px;text-align:center;font-weight:600;color:#856404;font-size:0.9rem">
+  ⚠️ This poll is currently closed. Voting is not available.
+</div>
+
+<script src="data.js"></script>
+<script>
+let selectedDest = null;
+
+// ── RENDER PAGE FROM CONFIG ───────────────────────────────
+function renderPage() {
+  const cfg = SFZ.getConfig();
+
+  // Poll closed?
+  if (!cfg.active) {
+    document.getElementById('poll-closed-banner').style.display = 'block';
+    document.querySelector('.submit-btn').disabled = true;
+    document.querySelector('.submit-btn').style.opacity = '0.5';
+    document.querySelector('.submit-btn').textContent = 'Poll is Closed';
+  }
+
+  // Hero text
+  document.getElementById('hero-title').textContent = cfg.pollTitle;
+  document.getElementById('hero-desc').textContent = cfg.pollDesc;
+  if (cfg.pollSubtitle) document.getElementById('hero-tag-text').textContent = cfg.pollSubtitle;
+
+  // Destinations
+  renderDestinations(cfg.destinations);
+
+  // Extra fields
+  renderExtraFields(cfg.extraFields);
+
+  // Check duplicate by mobile
+  checkDuplicate();
+}
+
+function renderDestinations(dests) {
+  const grid = document.getElementById('dest-grid');
+  grid.innerHTML = dests.map(d => `
+    <div class="dest-card" id="dc_${d.id}" onclick="selectDest('${d.id}','${escJ(d.name)}')">
+      <div class="dest-img">
+        <img src="${d.image || 'https://images.unsplash.com/photo-1488085061387-422e29b40080?w=400&q=80'}" alt="${esc(d.name)}" loading="lazy">
+        <div class="dest-img-overlay"></div>
+        <div class="dest-name">${esc(d.name)}</div>
+        <div class="dest-dur">${esc(d.duration||'')}</div>
+      </div>
+      <div class="dest-body">
+        ${d.budget ? `<div class="dest-row"><div class="dest-row-icon">💰</div><div><div class="dest-row-label">Budget</div><div class="dest-row-val">${esc(d.budget)}</div></div></div>` : ''}
+        ${d.weather ? `<div class="dest-row"><div class="dest-row-icon">🌤</div><div><div class="dest-row-label">Weather</div><div class="dest-row-val">${esc(d.weather)}</div></div></div>` : ''}
+        ${d.themes ? `<div class="dest-row"><div class="dest-row-icon">✨</div><div><div class="dest-row-label">Themes</div><div class="dest-row-val">${esc(d.themes)}</div></div></div>` : ''}
+        ${d.itinerary && d.itinerary.length ? `
+          <div class="dest-section-label">Tentative Itinerary</div>
+          <ul class="dest-itin">${d.itinerary.map((it,i)=>`<li><strong>Day ${i+1}</strong>&nbsp;${esc(it)}</li>`).join('')}</ul>
+        ` : ''}
+      </div>
+      <div class="dest-footer">
+        <button class="dest-btn" id="btn_${d.id}">I'm interested in ${esc(d.name)}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectDest(id, name) {
+  selectedDest = id;
+  document.querySelectorAll('.dest-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('[id^="btn_"]').forEach(b => {
+    const did = b.id.replace('btn_','');
+    const cfg = SFZ.getConfig();
+    const d = cfg.destinations.find(x=>x.id===did);
+    if(d) b.textContent = `I'm interested in ${d.name}`;
+  });
+  document.getElementById('dc_'+id)?.classList.add('selected');
+  document.getElementById('btn_'+id).textContent = `✓ Selected: ${name}`;
+  document.getElementById('form-section').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function renderExtraFields(extraFields) {
+  const grid = document.getElementById('form-fields');
+  // Remove old extra fields
+  grid.querySelectorAll('.extra-field').forEach(e=>e.remove());
+
+  extraFields.forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'field extra-field' + (f.type === 'checkbox' ? ' form-full' : '');
+    if (f.type === 'select') {
+      div.innerHTML = `<label>${esc(f.label)}${f.required?'<span class="req"> *</span>':''}</label>
+        <select id="ef_${f.id}">
+          <option value="">Select an option</option>
+          ${(f.options||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}
+        </select>`;
+    } else if (f.type === 'checkbox') {
+      div.innerHTML = `<div class="checkbox-row"><input type="checkbox" id="ef_${f.id}"><label for="ef_${f.id}">${esc(f.label)}</label></div>`;
+    } else {
+      div.innerHTML = `<label>${esc(f.label)}${f.required?'<span class="req"> *</span>':''}</label>
+        <input type="${f.type||'text'}" id="ef_${f.id}" placeholder="${esc(f.placeholder||'')}">`;
+    }
+    grid.appendChild(div);
+  });
+}
+
+function checkDuplicate() {
+  // Will re-check on mobile blur
+  const mobileEl = document.getElementById('f-mobile');
+  if(mobileEl) mobileEl.addEventListener('blur', ()=>{
+    const mob = mobileEl.value.trim();
+    if(!mob) return;
+    const dupe = SFZ.getResponses().find(r=>r.mobile===mob);
+    document.getElementById('dup-msg').classList.toggle('show', !!dupe);
+  });
+}
+
+function submitForm() {
+  const cfg = SFZ.getConfig();
+  if(!cfg.active) return alert('This poll is currently closed.');
+  const name = document.getElementById('f-name').value.trim();
+  const mobile = document.getElementById('f-mobile').value.trim();
+  const city = document.getElementById('f-city').value.trim();
+  if(!name) return alert('Please enter your full name.');
+  if(!mobile) return alert('Please enter your mobile number.');
+  if(!city) return alert('Please enter your city.');
+  if(!selectedDest) return alert('Please select a destination first.');
+
+  // Validate required extra fields
+  for(const f of cfg.extraFields) {
+    if(f.required && f.type !== 'checkbox') {
+      const el = document.getElementById('ef_'+f.id);
+      if(!el||!el.value.trim()) return alert(`Please fill in: ${f.label}`);
+    }
+  }
+
+  const extras = {};
+  cfg.extraFields.forEach(f=>{
+    const el = document.getElementById('ef_'+f.id);
+    if(el) extras[f.id] = f.type==='checkbox' ? el.checked : el.value;
+  });
+
+  const dest = cfg.destinations.find(d=>d.id===selectedDest);
+  SFZ.saveResponse({ name, mobile, city, destination: dest?.name||selectedDest, destinationId: selectedDest, extras });
+  document.getElementById('success-msg').textContent = `Thank you ${name}! Your interest in ${dest?.name||selectedDest} has been recorded. We'll be in touch soon 🤍`;
+  document.getElementById('success-overlay').classList.add('show');
+
+  // Reset
+  ['f-name','f-mobile','f-city'].forEach(id=>document.getElementById(id).value='');
+  cfg.extraFields.forEach(f=>{
+    const el = document.getElementById('ef_'+f.id);
+    if(el){ if(f.type==='checkbox') el.checked=false; else el.value=''; }
+  });
+  selectedDest = null;
+  document.querySelectorAll('.dest-card').forEach(c=>c.classList.remove('selected'));
+  cfg.destinations.forEach(d=>{
+    const b = document.getElementById('btn_'+d.id);
+    if(b) b.textContent = `I'm interested in ${d.name}`;
+  });
+}
+
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function escJ(s){return String(s||'').replace(/'/g,"\\'").replace(/"/g,'\\"')}
+
+renderPage();
+</script>
+</body>
+</html>
